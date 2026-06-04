@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red White Cinderella: The Glitch in Time</title>
+    <style>
+        :root {
+            --slate: #0f172a;
+            --coral: #f43f5e;
+            --soft-pink: #fff1f2;
+            --teal: #14b8a6;
+            --gold: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--slate);
+            color: #334155;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        #game-window {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            height: 90vh;
+            max-height: 750px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            border: 4px solid var(--coral);
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: var(--coral);
+            color: white;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            z-index: 10;
+        }
+
+        /* Visual Novel Background & Character Area */
+        .stage-area {
+            flex: 1;
+            background: linear-gradient(to bottom, #ffe4e6, #ccfbf1);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 20px;
+        }
+
+        .character-avatar {
+            font-size: 8rem;
+            margin-bottom: -10px;
+            transition: transform 0.3s ease;
+        }
+
+        .character-avatar.bounce {
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Dialogue Box */
+        .dialogue-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 3px solid var(--coral);
+            padding: 20px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            z-index: 5;
+        }
+
+        .character-name {
+            color: var(--coral);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dialogue-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #1e293b;
+        }
+
+        /* Interaction Choices */
+        .choices-container {
+            background: var(--soft-pink);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 5;
+        }
+
+        .choice-btn {
+            background: white;
+            border: 2px solid var(--coral);
+            color: var(--slate);
+            border-radius: 12px;
+            padding: 12px 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .choice-btn:hover {
+            background: var(--coral);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Start & End Screens */
+        .overlay-screen {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--slate);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            z-index: 100;
+        }
+
+        .btn-action {
+            background: var(--coral);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 5px 15px rgba(244,63,94,0.4);
+            transition: 0.2s;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.05);
+            background: #e11d48;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-window">
+    
+    <div class="top-bar">
+        <span id="chapter-title">CHAPTER 1</span>
+        <span id="score-display">?? Trust: 0</span>
+    </div>
+
+    <div class="stage-area">
+        <div id="char-avatar" class="character-avatar">?</div>
+    </div>
+
+    <div class="dialogue-container">
+        <div id="char-name" class="character-name">System</div>
+        <div id="dialogue-text" class="dialogue-text">Memuat cerita...</div>
+    </div>
+
+    <div id="choices-box" class="choices-container">
+        </div>
+
+    <div id="start-screen" class="overlay-screen">
+        <h1 style="color: var(--coral); font-size: 2.2rem; margin-bottom: 10px;">Red White Cinderella</h1>
+        <p style="color: #94a3b8; font-style: italic; margin-bottom: 20px;">The Glitch in Time</p>
+        <p style="font-size: 0.95rem; line-height: 1.6;">Kamu adalah Kirana, murid SMA biasa yang mendadak terjebak di dunia dongeng. Bantu Cinderella menyelesaikan masalah bahasanya agar alur cerita kembali normal!</p>
+        <button class="btn-action" onclick="initiateGame()">START STORY</button>
+    </div>
+
+    <div id="end-screen" class="overlay-screen" style="display: none;">
+        <h1 style="color: var(--gold); font-size: 2rem; margin-bottom: 15px;">?? STORY COMPLETED!</h1>
+        <p id="final-stats" style="line-height: 1.6; margin-bottom: 10px;"></p>
+        <p id="evaluation-text" style="font-weight: bold; color: var(--teal);"></p>
+        <button class="btn-action" onclick="location.reload()">REPLAY</button>
+    </div>
+
+</div>
+
+<script>
+    // Game State Nodes
+    const storyData = {
+        start: {
+            chapter: "Prologue: The Fall",
+            speaker: "Kirana (Kamu)",
+            avatar: "??",
+            text: "Aduh... kepalaku pusing sekali. Kemarin aku sedang belajar materi *Narrative Text* untuk ujian sekolah di perpustakaan, lalu tiba-tiba ada cahaya terang dari buku kuno... Tunggu, aku di mana ini?! Kenapa gaunku jadi mekar begini?!",
+            choices: [
+                { text: "Melihat sekeliling dengan panik", nextNode: "meet_cinderella" }
+            ]
+        },
+        meet_cinderella: {
+            chapter: "Chapter 1: The Glitch",
+            speaker: "???",
+            avatar: "??",
+            text: "Hei! Kamu siapa? Kenapa menghalangi jalan masuk ke dapurku? Dan... tunggu, kenapa kamu memakai baju mirip denganku?",
+            choices: [
+                { text: "Tanya namanya siapa", nextNode: "cinderella_reveal" },
+                { text: "Langsung menebak, 'Kamu Cinderella ya?'", nextNode: "cinderella_reveal" }
+            ]
+        },
+        cinderella_reveal: {
+            chapter: "Chapter 1: The Glitch",
+            speaker: "Cinderella",
+            avatar: "??",
+            text: "Benar, namaku Cinderella. Tapi ceritaku sedang macet total! Ibu tiriku mengunci pintu kamar karena aku salah menulis *Recount Text* tentang kegiatanku membersihkan rumah kemarin. Dia menuntut grammarnya harus sempurna!",
+            choices: [
+                { text: "Bantu Cinderella menyusun kalimat Simple Past", nextNode: "quest_past_tense" }
+            ]
+        },
+        quest_past_tense: {
+            chapter: "Quest 1: Simple Past",
+            speaker: "Cinderella",
+            avatar: "??",
+            text: "Ibu tiriku bertanya apa yang aku lakukan kemarin pagi. Kalimat mana yang benar untuk menjelaskan kejadian masa lampau (*Simple Past Tense*)?",
+            choices: [
+                { text: "I sweep the floor and wash the dishes yesterday morning.", nextNode: "wrong_past" },
+                { text: "I swept the floor and washed the dishes yesterday morning.", nextNode: "correct_past", score: 10 }
+            ]
+        },
+        wrong_past: {
+            chapter: "Quest 1: Simple Past",
+            speaker: "Cinderella",
+            avatar: "??",
+            text: "Aduh! Ibu tiriku langsung marah dan berteriak, 'Salah! Itu pakai kata kerja bentuk pertama!'. Pintu kamarku masih dikunci.",
+            choices: [
+                { text: "Coba ingat kembali rumus V2 dan perbaiki", nextNode: "quest_past_tense" }
+            ]
+        },
+        correct_past: {
+            chapter: "Chapter 2: Recount Sequence",
+            speaker: "Cinderella",
+            avatar: "??",
+            text: "Wah, Ibu tiriku langsung mengangguk puas dan membukakan pintu! Kamu hebat sekali. Sekarang aku harus menulis jurnal harian (*Recount Text*). Supaya urutan kejadiannya rapi, *Time Connectives* apa yang sebaiknya dipakai setelah kata 'First'?",
+            choices: [
+                { text: "After that, then, finally.", nextNode: "correct_recount", score: 10 },
+                { text: "Once upon a time, long ago.", nextNode: "wrong_recount" }
+            ]
+        },
+        wrong_recount: {
+            chapter: "Chapter 2: Recount Sequence",
+            speaker: "Cinderella",
+            avatar: "??",
+            text: "Hmm, kalau pakai 'Once upon a time', ibu tiriku bilang itu buat dongeng imajinatif (*Narrative*), bukan menceritakan pengalaman pribadi nyata (*Recount Text*). Yuk coba lagi!",
+            choices: [
+                { text: "Ganti pilihan kata hubung waktu", nextNode: "correct_past" }
+            ]
+        },
+        correct_recount: {
+            chapter: "Chapter 3: Narrative Twist",
+            speaker: "Prince Charming",
+            avatar: "??",
+            text: "Tiba-tiba pintu depan didobrak! Pangeran datang membawa sepatu kaca. Tapi tunggu... matanya menyala kemerahan karena efek *glitch* sistem!",
+            choices: [
+                { text: "Hadapi sang Pangeran!", nextNode: "prince_battle" }
+            ]
+        },
+        prince_battle: {
+            chapter: "Quest 3: Narrative Text",
+            speaker: "Glitched Prince",
+            avatar: "??",
+            text: "Hahaha! Siapa yang berani mengubah takdir cerita ini?! Jawab pertanyaanku jika ingin mengembalikan dunia ini: Apa bagian struktur *Narrative Text* tempat di mana masalah atau konflik cerita muncul?!",
+            choices: [
+                { text: "Orientation!", nextNode: "wrong_narrative" },
+                { text: "Complication!", nextNode: "correct_narrative", score: 10 },
+                { text: "Resolution!", nextNode: "wrong_narrative" }
+            ]
+        },
+        wrong_narrative: {
+            chapter: "Quest 3: Narrative Text",
+            speaker: "Glitched Prince",
+            avatar: "??",
+            text: "Salah! Kekuatanku malah bertambah kuat! Ingat kembali struktur struktur Narrative: pengenalan, pemunculan masalah, baru penyelesaian!",
+            choices: [
+                { text: "Gunakan kesempatan terakhir untuk menjawab", nextNode: "prince_battle" }
+            ]
+        },
+        correct_narrative: {
+            chapter: "Epilogue: Heading Home",
+            speaker: "Kirana (Kamu)",
+            avatar: "??",
+            text: "BOOM! Pangeran langsung tersadar dari efek error dan memberikan sepatu kacanya ke Cinderella. Cahaya terang kembali menyelimuti sekelilingku... Aku berhasil memperbaiki alur ceritanya!",
+            choices: [
+                { text: "Buka mata...", nextNode: "end_game" }
+            ]
+        }
+    };
+
+    let trustScore = 0;
+
+    function initiateGame() {
+        document.getElementById('start-screen').style.display = 'none';
+        renderNode("start");
+    }
+
+    function renderNode(nodeKey) {
+        if (nodeKey === "end_game") {
+            triggerEndGame();
+            return;
+        }
+
+        const node = storyData[nodeKey];
+        
+        // Update Top HUD
+        document.getElementById('chapter-title').innerText = node.chapter;
+        
+        // Update Character Stage Visual
+        const avatarEl = document.getElementById('char-avatar');
+        avatarEl.innerText = node.avatar;
+        avatarEl.classList.remove('bounce');
+        void avatarEl.offsetWidth; // Trigger reflow to restart animation
+        avatarEl.classList.add('bounce');
+        
+        // Update Dialogue
+        document.getElementById('char-name').innerText = node.speaker;
+        document.getElementById('dialogue-text').innerText = node.text;
+        
+        // Clear and Render Choices
+        const choicesBox = document.getElementById('choices-box');
+        choicesBox.innerHTML = "";
+        
+        node.choices.forEach(choice => {
+            const btn = document.createElement('button');
+            btn.classList.add('choice-btn');
+            btn.innerText = choice.text;
+            btn.onclick = () => {
+                if (choice.score) {
+                    trustScore += choice.score;
+                    document.getElementById('score-display').innerText = "?? Trust: " + trustScore;
+                }
+                renderNode(choice.nextNode);
+            };
+            choicesBox.appendChild(btn);
+        });
+    }
+
+    function triggerEndGame() {
+        document.getElementById('end-screen').style.display = 'flex';
+        document.getElementById('final-stats').innerText = "Kamu berhasil menyelesaikan seluruh rintangan materi bahasa Inggris dan membantu Cinderella berdansa di istana!";
+        
+        let evaluation = "";
+        if (trustScore >= 300) {
+            evaluation = "Nilai: A+ (True Academic Royalty! Kamu paham betul Simple Past, Recount, dan Narrative!)";
+        } else if (trustScore >= 200) {
+            evaluation = "Nilai: B (Honorable Scholar! Ada beberapa kesalahan tapi petualanganmu sukses!)";
+        } else {
+            evaluation = "Nilai: C (Novice Mage! Kamu berhasil lolos, tapi yuk pelajari lagi struktur teksnya!)";
+        }
+        document.getElementById('evaluation-text').innerText = evaluation;
+    }
+</script>
+</body>
+</html>

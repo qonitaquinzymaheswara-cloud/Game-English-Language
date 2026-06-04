@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Linguist Quest - Semester 2</title>
+    <style>
+        :root {
+            --slate: #1e293b;
+            --teal: #0f766e;
+            --light-teal: #ccfbf1;
+            --orange: #f97316;
+            --bg: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--slate);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #game-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--teal);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-bottom: 25px;
+        }
+
+        #progress {
+            height: 100%;
+            background: var(--orange);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        h1 {
+            color: var(--slate);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .story-text {
+            background: var(--light-teal);
+            padding: 15px;
+            border-left: 5px solid var(--teal);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--teal);
+            background: #f0fdfa;
+        }
+
+        .btn-primary {
+            background: var(--teal);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .btn-primary:hover {
+            background: #0d5a54;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        .correct { color: #16a34a; }
+        .wrong { color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- SCREEN 1: START -->
+    <div id="start-screen">
+        <h1 style="color: var(--teal); margin-bottom: 5px;">?? THE LINGUIST QUEST</h1>
+        <p style="color: gray; margin-bottom: 25px;">Semester 2 Chronicles (Kurikulum Merdeka)</p>
+        <div class="story-text" style="text-align: center;">
+            Dunia Bahasa Inggris sedang dalam bahaya! Monster ketidakpaham telah mengacaukan teks-teks di sekolah. Gunakan pengetahuanmu tentang Report, Exposition, dan Narrative Text untuk menyelamatkannya!
+        </div>
+        <button class="btn-primary" onclick="startGame()">MULAI PETUALANGAN</button>
+    </div>
+
+    <!-- SCREEN 2: GAMEPLAY -->
+    <div id="game-screen" style="display: none;">
+        <div class="hud">
+            <span id="level-indicator">LEVEL 1/3</span>
+            <span id="score-indicator">SCORE: 0</span>
+        </div>
+        <div class="progress-bar"><div id="progress"></div></div>
+        
+        <div id="story-box" class="story-text"></div>
+        <div id="question-box" class="question-text"></div>
+        
+        <div id="options-box" class="options-list"></div>
+        <div id="feedback-box" class="feedback"></div>
+        
+        <button id="next-btn" class="btn-primary" style="display: none; margin-left: auto; margin-right: auto;" onclick="nextQuestion()">LANJUT ></button>
+    </div>
+
+    <!-- SCREEN 3: ENDGAME -->
+    <div id="end-screen" style="display: none;">
+        <h1>?? QUEST SELESAI!</h1>
+        <p id="final-rank" style="font-size: 1.3rem; font-weight: bold; margin: 20px 0; color: var(--orange);"></p>
+        <p id="final-score" style="margin-bottom: 25px;"></p>
+        <button class="btn-primary" onclick="location.reload()">MAIN LAGI</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            level: "LEVEL 1: The Hall of Facts (Report Text)",
+            story: "Kamu dihadang naga penjaga perpustakaan tua. Ia menguji apakah kamu bisa mengenali teks ilmiah tentang dirinya.",
+            question: "Naga berkata: 'I live in volcanic areas. I breathe fire to protect my territory. I am cold-blooded.' Manakah yang membuktikan kalimat ini adalah bagian dari Report Text?",
+            options: [
+                { text: "Menggunakan deskripsi imajinatif 'Once upon a time'", correct: false },
+                { text: "Menggunakan fakta umum dengan Simple Present Tense", correct: true },
+                { text: "Menggunakan dialog langsung penuh drama", correct: false }
+            ],
+            tip: "Benar! Report text menyajikan fakta ilmiah apa adanya menggunakan Simple Present Tense."
+        },
+        {
+            level: "LEVEL 2: The Bridge of Arguments (Exposition Text)",
+            story: "Jembatan menuju kastil rusak. Penjaga jembatan menuntut susunan teks argumen yang logis (Analytical Exposition) agar jembatan itu menyambung kembali.",
+            question: "Manakah struktur urutan Analytical Exposition yang paling tepat?",
+            options: [
+                { text: "Thesis - Arguments - Reiteration (Kesimpulan)", correct: true },
+                { text: "Orientation - Complication - Resolution", correct: false },
+                { text: "General Classification - Description", correct: false }
+            ],
+            tip: "Tepat sekali! Teks eksposisi dimulai dengan Thesis (pendapat awal), didukung Arguments, dan ditutup Reiteration."
+        },
+        {
+            level: "LEVEL 3: The Glitch in the Fairy Tale (Narrative Text)",
+            story: "Kamu melihat Cinderella, tetapi ia tidak memakai sepatu kaca melainkan sepatu bola untuk bertanding. Ini adalah Fractured Story!",
+            question: "Apa fungsi utama dari jenis teks 'Fractured Narrative' di Kurikulum Merdeka?",
+            options: [
+                { text: "Bikin pembaca bingung jalan ceritanya", correct: false },
+                { text: "Menghapus dongeng asli agar dilupakan", correct: false },
+                { text: "Memberikan twist/sudut pandang modern baru pada cerita klasik", correct: true }
+            ],
+            tip: "Luar biasa! Fractured story merombak cerita tradisional untuk memberikan pesan moral baru yang lebih segar."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startGame() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        resetState();
+        let q = questions[currentQuestionIndex];
+        
+        document.getElementById('level-indicator').innerText = q.level;
+        document.getElementById('score-indicator').innerText = "SCORE: " + score;
+        document.getElementById('progress').style.width = ((currentQuestionIndex) / questions.length * 100) + "%";
+        
+        document.getElementById('story-box').innerText = q.story;
+        document.getElementById('question-box').innerText = q.question;
+
+        q.options.forEach(opt => {
+            const button = document.createElement('button');
+            button.innerText = opt.text;
+            button.classList.add('option-btn');
+            if(opt.correct) button.dataset.correct = "true";
+            button.addEventListener('click', selectAnswer);
+            document.getElementById('options-box').appendChild(button);
+        });
+    }
+
+    function resetState() {
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('feedback-box').style.display = 'none';
+        const optionsBox = document.getElementById('options-box');
+        while (optionsBox.firstChild) {
+            optionsBox.removeChild(optionsBox.firstChild);
+        }
+    }
+
+    function selectAnswer(e) {
+        const selectedBtn = e.target;
+        const isCorrect = selectedBtn.dataset.correct === "true";
+        const feedbackBox = document.getElementById('feedback-box');
+        
+        // Disable all buttons
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => {
+            btn.disabled = true;
+            if(btn.dataset.correct === "true") {
+                btn.style.borderColor = "#16a34a";
+                btn.style.background = "#f0fdf4";
+            }
+        });
+
+        if(isCorrect) {
+            score += 100;
+            selectedBtn.style.background = "#16a34a";
+            selectedBtn.style.color = "white";
+            feedbackBox.innerHTML = "<span class='correct'>?? BENAR!</span> <br><small style='color:gray; font-weight:normal;'>" + questions[currentQuestionIndex].tip + "</small>";
+        } else {
+            selectedBtn.style.background = "#dc2626";
+            selectedBtn.style.color = "white";
+            feedbackBox.innerHTML = "<span class='wrong'>? KURANG TEPAT!</span> <br><small style='color:gray; font-weight:normal;'>" + questions[currentQuestionIndex].tip + "</small>";
+        }
+
+        document.getElementById('score-indicator').innerText = "SCORE: " + score;
+        feedbackBox.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if(currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showEndScreen();
+        }
+    }
+
+    function showEndScreen() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('end-screen').style.display = 'block';
+        
+        let rank = "";
+        if (score === 300) rank = "?? Grand Master of English";
+        else if (score === 200) rank = "?? Warrior Scholar";
+        else rank = "??? Novice Apprentice";
+
+        document.getElementById('final-rank').innerText = rank;
+        document.getElementById('final-score').innerText = "Kamu berhasil mengumpulkan total " + score + " EXP points.";
+    }
+</script>
+</body>
+</html>
